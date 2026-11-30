@@ -1,6 +1,21 @@
 import { z } from "zod";
 
+import {
+  type LimitedProfileField,
+  instagramUsername,
+  profileLengthError,
+  profileLengthMessage,
+} from "@/features/profile/field-limits";
 import { GENDER } from "@/types/constants/profile";
+
+const limited = (key: LimitedProfileField) =>
+  z
+    .string()
+    .trim()
+    .refine(
+      (value) => !profileLengthError(key, value),
+      profileLengthMessage(key),
+    );
 
 const CURRENT_ACTIVITY_FOCUS_VALUES = [
   "professional",
@@ -262,21 +277,21 @@ export const onboardingFormBaseSchema = z.object({
   email: z.string().trim().default(""),
   password: z.string().default(""),
   confirmPassword: z.string().default(""),
-  name: z.string().trim().min(1, "Nama lengkap wajib diisi"),
+  name: limited("name").min(1, "Nama lengkap wajib diisi"),
   preferredName: z.string().trim().default(""),
   gender: z.nativeEnum(GENDER, {
     error: "Pilih jenis kelamin",
   }),
-  whatsapp: z.string().trim().min(1, "Nomor WhatsApp wajib diisi"),
-  instagram: z.string().trim().default(""),
-  tiktok: z.string().trim().default(""),
-  linkedin: z.string().trim().default(""),
+  whatsapp: limited("whatsapp").min(1, "Nomor WhatsApp wajib diisi"),
+  instagram: limited("instagram").default(""),
+  tiktok: limited("tiktok").default(""),
+  linkedin: limited("linkedin").default(""),
   birthDate: z.date().nullable(),
   provinceId: z.string().trim().default(""),
   cityId: z.string().trim().default(""),
   originProvinceId: z.string().trim().min(1, "Pilih provinsi asal"),
   originCityId: z.string().trim().min(1, "Pilih kota/kabupaten asal"),
-  country: z.string().trim().default(""),
+  country: limited("country").default(""),
   educationHistory: z.array(educationEntrySchema),
   workHistory: z.array(workEntrySchema),
   salmanActivityHistory: z.array(z.string()),
@@ -467,7 +482,7 @@ export function buildAccountProfilePayload(values: OnboardingFormValues) {
     name: normalizeString(values.name),
     gender: values.gender,
     whatsapp: normalizeString(values.whatsapp),
-    instagram: normalizeOptionalString(values.instagram),
+    instagram: normalizeOptionalString(instagramUsername(values.instagram)),
     tiktok: normalizeOptionalString(values.tiktok),
     linkedin: normalizeOptionalString(values.linkedin),
     birth_date: values.birthDate?.toISOString().split("T")[0],

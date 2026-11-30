@@ -34,6 +34,7 @@ import { getCitiesByProvince } from "@/services/profile";
 import { normalizeEducationHistory, switchesInstitutionKind } from "@/utils/profile-history";
 import { educationEntrySchema, historyValidationErrors, isBlankEducation } from "@/features/profile/history-schema";
 import { selectCurrentEducation } from "@/features/customForm/education-history";
+import { instagramUsername, profileLengthError } from "@/features/profile/field-limits";
 
 const DEGREE_OPTIONS = [
   { value: "high_school", label: "SMP/SMA/SMK" },
@@ -303,6 +304,9 @@ export default function CustomFormProfileSection({
             }
           }
         }
+
+        const lengthError = profileLengthError(field.key, values[field.key]);
+        if (lengthError && !errors[field.key]) errors[field.key] = lengthError;
       });
 
       // Without the history list on screen, point at the picker so an entry
@@ -871,9 +875,16 @@ export default function CustomFormProfileSection({
     await handleSubmit(values);
   };
 
-  const handleSubmit = async (values: ProfileValues) => {
+  const handleSubmit = async (submitted: ProfileValues) => {
+    const values =
+      typeof submitted.instagram === "string"
+        ? { ...submitted, instagram: instagramUsername(submitted.instagram) }
+        : submitted;
     onLoadingChange?.(true);
     try {
+      if (values.instagram !== submitted.instagram) {
+        form.setFieldValue("instagram", values.instagram);
+      }
       let whatsappNumber = values.whatsapp;
       if (whatsappNumber && typeof whatsappNumber === "string") {
         const whatsappStr = whatsappNumber.trim();

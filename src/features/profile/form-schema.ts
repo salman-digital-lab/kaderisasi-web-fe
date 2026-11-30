@@ -1,5 +1,18 @@
 import { z } from "zod";
+import {
+  type LimitedProfileField,
+  profileLengthError,
+  profileLengthMessage,
+} from "./field-limits";
 import { profileHistorySchema } from "./history-schema";
+
+const limited = (key: LimitedProfileField) =>
+  z
+    .string()
+    .refine(
+      (value) => !profileLengthError(key, value),
+      profileLengthMessage(key),
+    );
 
 const locationId = z
   .string()
@@ -7,20 +20,20 @@ const locationId = z
   .nullable();
 export const profileFormSchema = profileHistorySchema
   .extend({
-    name: z.string().trim().min(1, "Nama lengkap wajib diisi."),
+    name: limited("name").trim().min(1, "Nama lengkap wajib diisi."),
     gender: z.enum(["M", "F"]).optional(),
-    personal_id: z.string(),
+    personal_id: limited("personal_id"),
     birth_date: z.iso.date("Tanggal lahir tidak valid.").nullable(),
     province_id: locationId,
     city_id: locationId,
     origin_province_id: locationId,
     origin_city_id: locationId,
-    country: z.string().nullable(),
-    whatsapp: z.string(),
-    line: z.string(),
-    linkedin: z.string(),
-    instagram: z.string(),
-    tiktok: z.string(),
+    country: limited("country").nullable(),
+    whatsapp: limited("whatsapp"),
+    line: limited("line"),
+    linkedin: limited("linkedin"),
+    instagram: limited("instagram"),
+    tiktok: limited("tiktok"),
     extra_data: z.looseObject({
       preferred_name: z.string(),
       current_activity_focus: z.array(

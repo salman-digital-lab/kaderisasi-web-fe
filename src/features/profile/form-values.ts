@@ -5,6 +5,7 @@ import type {
   EducationEntry,
   WorkEntry,
 } from "@/types/model/members";
+import { instagramUsername } from "./field-limits";
 import {
   normalizeEducationHistory,
   normalizeWorkHistory,
@@ -60,6 +61,7 @@ export function profileFormValues(profile: Member): ProfileFormValues {
 export function profileFormRequest(values: ProfileFormValues): PutProfileReq {
   return {
     ...values,
+    instagram: instagramUsername(values.instagram),
     province_id: values.province_id ? Number(values.province_id) : undefined,
     city_id: values.city_id ? Number(values.city_id) : undefined,
     origin_province_id: values.origin_province_id
